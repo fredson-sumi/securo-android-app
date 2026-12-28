@@ -99,7 +99,7 @@ class OnboardingRemoteDataSource @Inject internal constructor(
         }
 
     private fun api(url: ServerUrl, headers: List<CustomHeader>): SecuroPublicApi =
-        clientFactory.retrofit(ServerConfig(url.value, headers), trial = true).create(SecuroPublicApi::class.java)
+        clientFactory.retrofit(ServerConfig(url.value, headers)).create(SecuroPublicApi::class.java)
 
     /**
      * nginx answers a missing client certificate with `400 No required SSL certificate was sent`

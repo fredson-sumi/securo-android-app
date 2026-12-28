@@ -61,25 +61,22 @@ internal fun EnterServerStep(
             modifier = Modifier.width(dims.component.logo),
         )
         StepHeader(
-            title = stringResource(
-                if (state.fixing) R.string.feature_onboarding_ui_error_proxy_title else R.string.feature_onboarding_ui_server_title,
-            ),
-            body = stringResource(
-                if (state.fixing) R.string.feature_onboarding_ui_fix_headers_body else R.string.feature_onboarding_ui_server_body,
-            ),
+            title = stringResource(R.string.feature_onboarding_ui_server_title),
+            body = stringResource(R.string.feature_onboarding_ui_server_body),
         )
-        val autoFocus = rememberAutoFocus(enabled = !state.fixing)
+        val autoFocus = rememberAutoFocus()
         SecuroTextField(
             value = state.input,
             onValueChange = { onAction(OnboardingAction.ServerInputChanged(it)) },
             label = { Text(stringResource(R.string.feature_onboarding_ui_server_label)) },
             placeholder = { Text(stringResource(R.string.feature_onboarding_ui_server_placeholder)) },
             isError = state.error != null,
-            enabled = !state.isConnecting && !state.fixing,
-            supportingText = if (state.fixing) {
-                null
-            } else {
-                { Text(stringResource(state.error?.messageRes() ?: R.string.feature_onboarding_ui_server_hint)) }
+            enabled = !state.isConnecting,
+            supportingText = {
+                Text(
+                    state.error?.let { stringResource(it.messageRes()) }
+                        ?: stringResource(R.string.feature_onboarding_ui_server_hint),
+                )
             },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
@@ -91,8 +88,6 @@ internal fun EnterServerStep(
             keyboardActions = KeyboardActions(onGo = { onAction(OnboardingAction.Connect) }),
             modifier = Modifier.focusRequester(autoFocus).fillMaxWidth(),
         )
-        // What the user came to change goes above the button; for a new server it's optional, below.
-        if (state.fixing) CustomHeaders(state, onAction)
         Button(
             onClick = { onAction(OnboardingAction.Connect) },
             enabled = state.input.isNotBlank() && !state.isConnecting,
@@ -101,13 +96,7 @@ internal fun EnterServerStep(
             Text(stringResource(R.string.feature_onboarding_ui_connect))
         }
 
-        if (state.fixing) {
-            TextButton(enabled = !state.isConnecting, onClick = { onAction(OnboardingAction.ContinueOffline) }) {
-                Text(stringResource(R.string.feature_onboarding_ui_continue_offline))
-            }
-        } else {
-            CustomHeaders(state, onAction)
-        }
+        CustomHeaders(state, onAction)
 
         AnimatedVisibility(!showCertImportOptions) {
             TextButton(onClick = { showCertImportOptions = true }) {

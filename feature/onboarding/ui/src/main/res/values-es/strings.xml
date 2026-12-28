@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Introduce un valor sin tildes ni saltos de línea.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Un proxy bloqueó la conexión</string>
     <string name="feature_onboarding_ui_error_proxy">El proxy delante de tu servidor respondió en lugar de Securo. Revisa las cabeceras personalizadas debajo del campo de la dirección y vuelve a conectar.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">El proxy delante de tu servidor respondió en lugar de Securo. Si caducó un token de acceso, introduce el nuevo abajo. Los cambios sin sincronizar siguen en este dispositivo.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Déjalo vacío para conservar el valor guardado.</string>
-    <string name="feature_onboarding_ui_continue_offline">Continuar sin conexión</string>
 </resources>

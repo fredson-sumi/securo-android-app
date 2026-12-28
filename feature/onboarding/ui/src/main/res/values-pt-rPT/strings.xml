@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Introduza um valor sem acentos nem quebras de linha.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Um proxy bloqueou a ligação</string>
     <string name="feature_onboarding_ui_error_proxy">O proxy à frente do seu servidor respondeu em vez do Securo. Verifique os cabeçalhos personalizados abaixo do campo do endereço e volte a ligar.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">O proxy à frente do seu servidor respondeu em vez do Securo. Se um token de acesso expirou, introduza o novo abaixo. As alterações ainda não sincronizadas continuam neste dispositivo.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Deixe em branco para manter o valor guardado.</string>
-    <string name="feature_onboarding_ui_continue_offline">Continuar offline</string>
 </resources>

@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">केवल अंग्रेज़ी अक्षरों, अंकों और चिह्नों वाला मान डालें, बिना नई पंक्ति के।</string>
     <string name="feature_onboarding_ui_error_proxy_title">प्रॉक्सी ने कनेक्शन रोक दिया</string>
     <string name="feature_onboarding_ui_error_proxy">Securo की जगह आपके सर्वर के आगे वाले प्रॉक्सी ने जवाब दिया। पते वाले फ़ील्ड के नीचे कस्टम हेडर जाँचें, फिर दोबारा कनेक्ट करें।</string>
-    <string name="feature_onboarding_ui_fix_headers_body">Securo की जगह आपके सर्वर के आगे वाले प्रॉक्सी ने जवाब दिया। अगर ऐक्सेस टोकन की अवधि खत्म हो गई है, तो नीचे नया टोकन डालें। जो बदलाव अभी सिंक नहीं हुए, वे इस डिवाइस पर मौजूद हैं।</string>
-    <string name="feature_onboarding_ui_header_value_saved">सहेजा गया मान रखने के लिए खाली छोड़ें।</string>
-    <string name="feature_onboarding_ui_continue_offline">ऑफ़लाइन जारी रखें</string>
 </resources>

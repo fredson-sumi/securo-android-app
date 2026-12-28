@@ -5,13 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.usesecuro.core.common.account.AccountRules
 import com.usesecuro.core.common.unit.BYTES_PER_KB
 import com.usesecuro.core.model.CustomHeader
-import com.usesecuro.core.model.ServerConfig
 import com.usesecuro.core.model.headerErrors
 import com.usesecuro.core.files.DocumentFiles
 import com.usesecuro.core.files.FileResult
 import com.usesecuro.feature.onboarding.repositoryapi.AdminAccountRequest
 import com.usesecuro.feature.onboarding.repositoryapi.ClientCertificateResult
-import com.usesecuro.feature.onboarding.repositoryapi.ConnectionError
 import com.usesecuro.feature.onboarding.repositoryapi.CreateAdminResult
 import com.usesecuro.feature.onboarding.repositoryapi.OnboardingRepository
 import com.usesecuro.feature.onboarding.repositoryapi.ServerCheckResult
@@ -26,7 +24,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,7 +36,7 @@ internal class OnboardingViewModel @Inject constructor(
     private val documentFiles: DocumentFiles,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<OnboardingUiState>(OnboardingUiState.Starting)
+    private val _uiState = MutableStateFlow<OnboardingUiState>(EnterServer())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
 
     private val certificateState = MutableStateFlow(ClientCertificateUiState())
@@ -48,28 +45,6 @@ internal class OnboardingViewModel @Inject constructor(
         onboardingRepository.clientCertificate,
     ) { state, current -> state.copy(current = current) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ClientCertificateUiState())
-
-    /** The saved values of the headers being fixed, by [HeaderField.id]: kept out of the UI state. */
-    private var savedValues: Map<Int, String> = emptyMap()
-
-    init {
-        viewModelScope.launch {
-            // Opened with a server already saved: a proxy blocks it (see ProxyBlock).
-            _uiState.value = onboardingRepository.serverConfig.first()?.let(::fixHeaders) ?: EnterServer()
-        }
-    }
-
-    private fun fixHeaders(server: ServerConfig): EnterServer {
-        val fields = server.customHeaders.mapIndexed { index, header ->
-            HeaderField(id = index + 1, name = header.name, hasSavedValue = true)
-        }
-        savedValues = fields.zip(server.customHeaders) { field, header -> field.id to header.value }.toMap()
-        // The proxy may be new: a first header to fill in.
-        return EnterServer(server.baseUrl, headers = fields.ifEmpty { listOf(HeaderField(id = 1)) }, fixing = true)
-    }
-
-    private fun HeaderField.toHeader() =
-        CustomHeader(name, if (hasSavedValue && value.isEmpty()) savedValues[id].orEmpty() else value)
 
     /** The picked PKCS#12 file, held only until its password is entered or the prompt is canceled. */
     private var pendingCertificateFile: ByteArray? = null
@@ -91,7 +66,7 @@ internal class OnboardingViewModel @Inject constructor(
     fun onAction(action: OnboardingAction) {
         when (action) {
             is OnboardingAction.ServerInputChanged -> updateStep<EnterServer> {
-                if (it.isConnecting || it.fixing) it else it.copy(input = action.input, error = null)
+                if (it.isConnecting) it else it.copy(input = action.input, error = null)
             }
             OnboardingAction.Connect -> connect()
             is OnboardingAction.AdminFormChanged -> updateStep<FirstRunSetup> {
@@ -99,7 +74,6 @@ internal class OnboardingViewModel @Inject constructor(
             }
             OnboardingAction.CreateAdmin -> createAdmin()
             OnboardingAction.Retry -> updateStep<EnterServer> { it.copy(failure = null) }
-            OnboardingAction.ContinueOffline -> onboardingRepository.continueOffline()
             OnboardingAction.HeaderAdded -> editHeaders { headers ->
                 headers + HeaderField(id = (headers.maxOfOrNull(HeaderField::id) ?: 0) + 1)
             }
@@ -131,7 +105,7 @@ internal class OnboardingViewModel @Inject constructor(
         val current = _uiState.value as? EnterServer ?: return
         if (current.isConnecting) return
         val step = current.copy(headers = current.headers.filterNot(HeaderField::isBlank).map(HeaderField::trimmed))
-        val headers = step.headers.map { it.toHeader() }
+        val headers = step.headers.map(HeaderField::toHeader)
         val url = when (val parsed = ServerUrl.parse(step.input)) {
             is ServerUrlParseResult.Invalid -> {
                 _uiState.value = step.copy(error = parsed.error)
@@ -150,19 +124,12 @@ internal class OnboardingViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = when (val result = onboardingRepository.checkServer(url, headers)) {
                 is ServerCheckResult.Compatible ->
-                    if (result.details.hasUsers || step.fixing) {
+                    if (result.details.hasUsers) {
                         complete(url, headers)
                     } else {
                         FirstRunSetup(url = url, form = AdminForm(currency = AccountRules.defaultCurrency()), headers = step.headers)
                     }
-                // The saved address is known to be Securo's: a page there is the proxy's.
-                ServerCheckResult.NotSecuro -> step.copy(
-                    failure = if (step.fixing) {
-                        OnboardingFailure.Connection(ConnectionError.PROXY_BLOCKED)
-                    } else {
-                        OnboardingFailure.NotSecuro
-                    },
-                )
+                ServerCheckResult.NotSecuro -> step.copy(failure = OnboardingFailure.NotSecuro)
                 is ServerCheckResult.Failure -> step.copy(failure = OnboardingFailure.Connection(result.error))
             }
         }
@@ -178,7 +145,7 @@ internal class OnboardingViewModel @Inject constructor(
         }
 
         _uiState.value = step.copy(isSubmitting = true, serverMessage = null)
-        val headers = step.headers.map { it.toHeader() }
+        val headers = step.headers.map(HeaderField::toHeader)
         viewModelScope.launch {
             val request = AdminAccountRequest(
                 email = step.form.email.trim(),
@@ -233,6 +200,8 @@ internal class OnboardingViewModel @Inject constructor(
         pendingCertificateFile?.fill(0)
     }
 }
+
+private fun HeaderField.toHeader() = CustomHeader(name, value)
 
 private fun ClientCertificateResult.toMessage(): ClientCertificateMessage = when (this) {
     is ClientCertificateResult.Success -> ClientCertificateMessage.IMPORTED

@@ -88,8 +88,6 @@ private fun HeaderFields(
 ) {
     var valueVisible by remember { mutableStateOf(false) }
     val valueError = error?.takeIf { it == CustomHeaderError.INVALID_VALUE }
-    val valueHint = valueError?.messageRes()
-        ?: R.string.feature_onboarding_ui_header_value_saved.takeIf { header.hasSavedValue && header.value.isEmpty() }
     val nameError = error?.takeIf { it != CustomHeaderError.INVALID_VALUE }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MaterialTheme.dims.spacing.s)) {
         SecuroTextField(
@@ -121,7 +119,7 @@ private fun HeaderFields(
             onValueChange = { onAction(OnboardingAction.HeaderChanged(header.copy(value = it))) },
             label = { Text(stringResource(R.string.feature_onboarding_ui_header_value)) },
             isError = valueError != null,
-            supportingText = valueHint?.let { { Text(stringResource(it)) } },
+            supportingText = valueError?.let { { Text(stringResource(it.messageRes())) } },
             enabled = enabled,
             singleLine = true,
             passwordVisible = valueVisible,

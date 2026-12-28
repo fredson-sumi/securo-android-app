@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Saisissez une valeur sans accents ni sauts de ligne.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Un proxy a bloqué la connexion</string>
     <string name="feature_onboarding_ui_error_proxy">Le proxy devant votre serveur a répondu à la place de Securo. Vérifiez les en-têtes personnalisés sous le champ d\'adresse, puis reconnectez-vous.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">Le proxy devant votre serveur a répondu à la place de Securo. Si un jeton d\'accès a expiré, saisissez le nouveau ci-dessous. Les modifications non synchronisées sont toujours sur cet appareil.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Laissez vide pour conserver la valeur enregistrée.</string>
-    <string name="feature_onboarding_ui_continue_offline">Continuer hors ligne</string>
 </resources>

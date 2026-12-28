@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 /** Test double for [OnboardingRepository]. Set the `next*` results before exercising the code. */
 class FakeOnboardingRepository : OnboardingRepository {
 
-    val serverConfigFlow = MutableStateFlow<ServerConfig?>(null)
+    private val serverConfigFlow = MutableStateFlow<ServerConfig?>(null)
     override val serverConfig: Flow<ServerConfig?> = serverConfigFlow
 
     val clientCertificateFlow = MutableStateFlow<ClientCertificate?>(null)
@@ -33,9 +33,6 @@ class FakeOnboardingRepository : OnboardingRepository {
 
     /** Headers received by [checkServer], oldest call first. */
     val checkedHeaders = mutableListOf<List<CustomHeader>>()
-
-    /** How often [continueOffline] was called. */
-    var continuedOffline = 0
 
     /** Requests received by [createAdmin], oldest first. */
     val createdAdmins = mutableListOf<AdminAccountRequest>()
@@ -60,10 +57,6 @@ class FakeOnboardingRepository : OnboardingRepository {
 
     override suspend fun completeOnboarding(url: ServerUrl, headers: List<CustomHeader>) {
         serverConfigFlow.value = ServerConfig(url.value, headers)
-    }
-
-    override fun continueOffline() {
-        continuedOffline++
     }
 
     override suspend fun useSystemClientCertificate(alias: String): ClientCertificateResult {

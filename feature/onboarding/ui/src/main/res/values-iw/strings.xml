@@ -77,7 +77,4 @@
     <string name="feature_onboarding_ui_error_header_value">הזינו ערך באותיות באנגלית, בספרות ובסימנים, בלי מעברי שורה.</string>
     <string name="feature_onboarding_ui_error_proxy_title">פרוקסי חסם את החיבור</string>
     <string name="feature_onboarding_ui_error_proxy">הפרוקסי שלפני השרת ענה במקום Securo. בדקו את הכותרות המותאמות אישית מתחת לשדה הכתובת, ואז התחברו שוב.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">הפרוקסי שלפני השרת ענה במקום Securo. אם פג תוקפו של אסימון גישה, הזינו את החדש למטה. שינויים שעדיין לא סונכרנו נשמרים במכשיר הזה.</string>
-    <string name="feature_onboarding_ui_header_value_saved">השאירו ריק כדי לשמור על הערך הקיים.</string>
-    <string name="feature_onboarding_ui_continue_offline">המשך במצב לא מקוון</string>
 </resources>

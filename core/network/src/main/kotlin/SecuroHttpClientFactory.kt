@@ -43,23 +43,22 @@ class SecuroHttpClientFactory @Inject constructor(
      *
      * @param authenticated sends the session's bearer token. Leave `false` for the public
      * endpoints used before sign-in, so no token is ever sent to them.
-     * @param trial [config] isn't saved, only being checked: a block isn't noted in [ProxyBlock].
      */
-    fun okHttpClient(config: ServerConfig, authenticated: Boolean = false, trial: Boolean = false): OkHttpClient {
+    fun okHttpClient(config: ServerConfig, authenticated: Boolean = false): OkHttpClient {
         val server = config.baseUrl.toHttpUrl()
         return tlsClient.newBuilder()
             .apply { if (authenticated) addInterceptor(AuthInterceptor(sessionTokenProvider, server.host)) }
             // Inside AuthInterceptor, so a proxy's 401 never ends the Securo session.
-            .addInterceptor(ProxyBlockDetector(config, server, trial))
+            .addInterceptor(ProxyBlockDetector(server))
             // A network interceptor sees every redirect, so the headers can stay with the server.
             .addNetworkInterceptor(CustomHeadersInterceptor(config.customHeaders, server))
             .build()
     }
 
-    fun retrofit(config: ServerConfig, authenticated: Boolean = false, trial: Boolean = false): Retrofit = Retrofit.Builder()
+    fun retrofit(config: ServerConfig, authenticated: Boolean = false): Retrofit = Retrofit.Builder()
         .baseUrl(config.baseUrl)
         // Not .client(): requests made while pinned to a workspace must say which one.
-        .callFactory(PinnedWorkspaceCalls(okHttpClient(config, authenticated, trial)))
+        .callFactory(PinnedWorkspaceCalls(okHttpClient(config, authenticated)))
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
 }

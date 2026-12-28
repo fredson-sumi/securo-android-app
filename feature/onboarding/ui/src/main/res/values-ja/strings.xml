@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">半角の英数字と記号で、改行を入れずに入力してください。</string>
     <string name="feature_onboarding_ui_error_proxy_title">プロキシが接続をブロックしました</string>
     <string name="feature_onboarding_ui_error_proxy">Securo ではなく、サーバーの前にあるプロキシが応答しました。アドレス欄の下のカスタムヘッダーを確認してから、もう一度接続してください。</string>
-    <string name="feature_onboarding_ui_fix_headers_body">Securo ではなく、サーバーの前にあるプロキシが応答しました。アクセストークンの有効期限が切れた場合は、下に新しいトークンを入力してください。未同期の変更はこのデバイスに残っています。</string>
-    <string name="feature_onboarding_ui_header_value_saved">空のままにすると、保存済みの値を使います。</string>
-    <string name="feature_onboarding_ui_continue_offline">オフラインで続ける</string>
 </resources>

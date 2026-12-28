@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Εισαγάγετε τιμή με λατινικούς χαρακτήρες, χωρίς αλλαγές γραμμής.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Ένας διακομιστής μεσολάβησης απέκλεισε τη σύνδεση</string>
     <string name="feature_onboarding_ui_error_proxy">Ο διακομιστής μεσολάβησης μπροστά από τον διακομιστή σας απάντησε αντί για το Securo. Ελέγξτε τις προσαρμοσμένες κεφαλίδες κάτω από το πεδίο διεύθυνσης και συνδεθείτε ξανά.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">Ο διακομιστής μεσολάβησης μπροστά από τον διακομιστή σας απάντησε αντί για το Securo. Αν έληξε ένα διακριτικό πρόσβασης, εισαγάγετε το νέο παρακάτω. Οι αλλαγές που δεν έχουν συγχρονιστεί παραμένουν σε αυτήν τη συσκευή.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Αφήστε το κενό για να διατηρηθεί η αποθηκευμένη τιμή.</string>
-    <string name="feature_onboarding_ui_continue_offline">Συνέχεια εκτός σύνδεσης</string>
 </resources>

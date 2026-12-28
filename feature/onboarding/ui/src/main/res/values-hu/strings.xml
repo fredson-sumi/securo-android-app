@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Adj meg egy értéket ékezetek és sortörések nélkül.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Egy proxy blokkolta a kapcsolatot</string>
     <string name="feature_onboarding_ui_error_proxy">A Securo helyett a szerver előtti proxy válaszolt. Ellenőrizd az egyéni fejléceket a címmező alatt, majd csatlakozz újra.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">A Securo helyett a szerver előtti proxy válaszolt. Ha lejárt egy hozzáférési token, add meg lent az újat. A még nem szinkronizált módosítások megvannak ezen az eszközön.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Hagyd üresen a mentett érték megtartásához.</string>
-    <string name="feature_onboarding_ui_continue_offline">Folytatás offline</string>
 </resources>

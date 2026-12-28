@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Zadajte hodnotu bez diakritiky a zalomení riadkov.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Proxy zablokovala pripojenie</string>
     <string name="feature_onboarding_ui_error_proxy">Namiesto Secura odpovedala proxy pred vaším serverom. Skontrolujte vlastné hlavičky pod poľom s adresou a pripojte sa znova.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">Namiesto Secura odpovedala proxy pred vaším serverom. Ak vypršala platnosť prístupového tokenu, zadajte nižšie nový. Zatiaľ nesynchronizované zmeny zostávajú v tomto zariadení.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Ak chcete ponechať uloženú hodnotu, nechajte pole prázdne.</string>
-    <string name="feature_onboarding_ui_continue_offline">Pokračovať offline</string>
 </resources>

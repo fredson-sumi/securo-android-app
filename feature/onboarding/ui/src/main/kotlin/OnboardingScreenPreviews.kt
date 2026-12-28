@@ -66,26 +66,6 @@ private fun OnboardingCustomHeadersPreview() {
 }
 
 @PreviewLightDark
-@LargeTextPreview
-@Composable
-private fun OnboardingFixHeadersPreview() {
-    SecuroTheme {
-        OnboardingScreen(
-            uiState = OnboardingUiState.EnterServer(
-                input = "https://securo.example.com/",
-                headers = listOf(
-                    HeaderField(1, "CF-Access-Client-Id", hasSavedValue = true),
-                    HeaderField(2, "CF-Access-Client-Secret", "new secret", hasSavedValue = true),
-                ),
-                fixing = true,
-            ),
-            clientCertificate = ClientCertificateUiState(),
-            onAction = {},
-        )
-    }
-}
-
-@PreviewLightDark
 @Composable
 private fun OnboardingConnectingPreview() {
     SecuroTheme {

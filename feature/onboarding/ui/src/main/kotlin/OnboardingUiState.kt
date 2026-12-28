@@ -9,12 +9,7 @@ import com.usesecuro.feature.onboarding.repositoryapi.ServerUrlError
 /** Onboarding steps, in order. Each step carries everything its screen shows. */
 internal sealed interface OnboardingUiState {
 
-    /** Finding out whether a server is already saved. */
-    data object Starting : OnboardingUiState
-
     /**
-     * @property fixing the saved server is blocked by a proxy: only its headers can change, and the
-     * user can continue offline instead.
      * @property isConnecting the server is being checked; the form stays on screen, disabled,
      * under the loading dialog.
      * @property failure why the server can't be used, shown as a dialog over the form.
@@ -28,7 +23,6 @@ internal sealed interface OnboardingUiState {
         val failure: OnboardingFailure? = null,
         val headers: List<HeaderField> = emptyList(),
         val headerErrors: Map<Int, CustomHeaderError> = emptyMap(),
-        val fixing: Boolean = false,
     ) : OnboardingUiState
 
     /** The server has no accounts yet: create the first (admin) one. */
@@ -45,24 +39,18 @@ internal sealed interface OnboardingUiState {
     data object Completed : OnboardingUiState
 }
 
-/**
- * One custom header as typed. The value is a secret: [toString] never prints it.
- *
- * @property hasSavedValue a value is saved for it, used while [value] is empty. It isn't in here, so
- * the screen can't show it.
- */
+/** One custom header as typed. The value is a secret: [toString] never prints it. */
 internal data class HeaderField(
     val id: Int,
     val name: String = "",
     val value: String = "",
-    val hasSavedValue: Boolean = false,
 ) {
-    val isBlank: Boolean get() = name.isBlank() && value.isBlank() && !hasSavedValue
+    val isBlank: Boolean get() = name.isBlank() && value.isBlank()
 
     /** Without the spaces a paste brings along. */
     fun trimmed(): HeaderField = copy(name = name.trim(), value = value.trim())
 
-    override fun toString(): String = "HeaderField(id=$id, name=$name, value=██, hasSavedValue=$hasSavedValue)"
+    override fun toString(): String = "HeaderField(id=$id, name=$name, value=██)"
 }
 
 /** The optional client certificate, shown on the server step as in the Immich app. */
@@ -111,7 +99,6 @@ internal sealed interface OnboardingAction {
     data class AdminFormChanged(val form: AdminForm) : OnboardingAction
     data object CreateAdmin : OnboardingAction
     data object Retry : OnboardingAction
-    data object ContinueOffline : OnboardingAction
 
     data object HeaderAdded : OnboardingAction
     data class HeaderChanged(val header: HeaderField) : OnboardingAction

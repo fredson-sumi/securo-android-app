@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Введіть значення латиницею, без розривів рядка.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Проксі заблокував підключення</string>
     <string name="feature_onboarding_ui_error_proxy">Замість Securo відповів проксі перед вашим сервером. Перевірте власні заголовки під полем адреси й підключіться знову.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">Замість Securo відповів проксі перед вашим сервером. Якщо термін дії токена доступу минув, введіть новий нижче. Несинхронізовані зміни залишилися на цьому пристрої.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Залиште порожнім, щоб зберегти поточне значення.</string>
-    <string name="feature_onboarding_ui_continue_offline">Продовжити офлайн</string>
 </resources>

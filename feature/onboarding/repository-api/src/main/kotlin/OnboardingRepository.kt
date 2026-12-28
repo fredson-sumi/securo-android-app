@@ -29,11 +29,8 @@ interface OnboardingRepository {
         headers: List<CustomHeader> = emptyList(),
     ): CreateAdminResult
 
-    /** Saves the server with the [headers] every later request to it carries; a signed-in user's data syncs. */
+    /** Saves the server with the [headers] every later request to it carries. */
     suspend fun completeOnboarding(url: ServerUrl, headers: List<CustomHeader> = emptyList())
-
-    /** Leaves a server blocked by a proxy for later: the app works from its cache until it's reopened. */
-    fun continueOffline()
 
     /** Uses a certificate the user picked from Android's credential storage. */
     suspend fun useSystemClientCertificate(alias: String): ClientCertificateResult

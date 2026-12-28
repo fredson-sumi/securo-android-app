@@ -74,7 +74,4 @@
     <string name="feature_onboarding_ui_error_header_value">Gib einen Wert ohne Umlaute und Zeilenumbrüche ein.</string>
     <string name="feature_onboarding_ui_error_proxy_title">Ein Proxy hat die Verbindung blockiert</string>
     <string name="feature_onboarding_ui_error_proxy">Der Proxy vor deinem Server hat anstelle von Securo geantwortet. Prüfe die eigenen Header unter dem Adressfeld und verbinde dich dann erneut.</string>
-    <string name="feature_onboarding_ui_fix_headers_body">Der Proxy vor deinem Server hat anstelle von Securo geantwortet. Wenn ein Zugriffstoken abgelaufen ist, gib unten das neue ein. Noch nicht synchronisierte Änderungen sind weiterhin auf diesem Gerät.</string>
-    <string name="feature_onboarding_ui_header_value_saved">Leer lassen, um den gespeicherten Wert zu behalten.</string>
-    <string name="feature_onboarding_ui_continue_offline">Offline fortfahren</string>
 </resources>

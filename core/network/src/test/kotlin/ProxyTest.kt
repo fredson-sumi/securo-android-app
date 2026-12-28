@@ -4,8 +4,6 @@ import com.usesecuro.core.model.CustomHeader
 import com.usesecuro.core.model.ServerConfig
 import com.usesecuro.core.network.auth.SessionTokenProvider
 import kotlinx.serialization.json.Json
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient
@@ -39,18 +37,18 @@ class ProxyTest {
     fun setUp() {
         server.start()
         elsewhere.start()
-        ProxyBlock.clear()
+        ServerReachability.reportAnswered()
     }
 
     @After
     fun tearDown() {
         server.close()
         elsewhere.close()
-        ProxyBlock.clear()
+        ServerReachability.reportAnswered()
     }
 
-    private fun send(method: String = "GET", authenticated: Boolean = true, trial: Boolean = false): Int =
-        factory.okHttpClient(config, authenticated, trial)
+    private fun send(method: String = "GET", authenticated: Boolean = true): Int =
+        factory.okHttpClient(config, authenticated)
             .newCall(Request.Builder().url(server.url("/api/accounts")).method(method, null).build())
             .execute().use { it.code }
 
@@ -115,44 +113,6 @@ class ProxyTest {
 
         assertEquals(NetworkFailure.PROXY_BLOCKED, failure.toNetworkFailure())
         assertFalse(failure.mayBeAnotherSite)
-        assertEquals(BlockedServer(config), ProxyBlock.blocked.value)
-    }
-
-    @Test
-    fun headersBeingTriedOutDontCountAsABlock() {
-        server.enqueue(page(403))
-
-        assertThrows(ProxyBlockedException::class.java) { send(trial = true) }
-
-        assertNull(ProxyBlock.blocked.value)
-    }
-
-    @Test
-    fun aBlockPutOffStaysSoUntilTheAppIsReopened() {
-        repeat(3) { server.enqueue(page(403)) }
-        assertThrows(ProxyBlockedException::class.java) { send() }
-        assertFalse(ProxyBlock.askAgain())
-        assertEquals(BlockedServer(config), ProxyBlock.blocked.value)
-
-        ProxyBlock.putOff()
-        assertThrows(ProxyBlockedException::class.java) { send() }
-        assertEquals(BlockedServer(config, putOff = true), ProxyBlock.blocked.value)
-
-        assertTrue(ProxyBlock.askAgain())
-        assertNull(ProxyBlock.blocked.value)
-        assertThrows(ProxyBlockedException::class.java) { send() }
-        assertEquals(BlockedServer(config), ProxyBlock.blocked.value)
-    }
-
-    @Test
-    fun aBlockPutOffCanBeTakenUpAgain() {
-        server.enqueue(page(403))
-        assertThrows(ProxyBlockedException::class.java) { send() }
-        ProxyBlock.putOff()
-
-        ProxyBlock.resume()
-
-        assertEquals(BlockedServer(config), ProxyBlock.blocked.value)
     }
 
     @Test
@@ -162,6 +122,18 @@ class ProxyTest {
             assertFalse(assertThrows(ProxyBlockedException::class.java) { send() }.mayBeAnotherSite)
         }
         assertTrue(session.rejected.isEmpty())
+    }
+
+    /** The app's "Can't reach your server" banner shows until Securo itself answers. */
+    @Test
+    fun aBlockedServerCountsAsUnreachable() {
+        server.enqueue(page(403))
+        assertThrows(ProxyBlockedException::class.java) { send() }
+        assertTrue(ServerReachability.isUnreachable.value)
+
+        server.enqueue(json(200))
+        send()
+        assertFalse(ServerReachability.isUnreachable.value)
     }
 
     @Test
@@ -179,26 +151,6 @@ class ProxyTest {
             server.enqueue(page(code))
             assertEquals(code, send())
         }
-        assertNull(ProxyBlock.blocked.value)
-    }
-
-    @Test
-    fun theProbeTellsSecurosAnswerFromTheProxys() = runTest {
-        val probe = ProxyProbe(factory, UnconfinedTestDispatcher(testScheduler))
-
-        server.enqueue(page(403))
-        assertFalse(probe.reachesSecuro(config))
-        server.enqueue(redirect(elsewhere.url("/login").toString()))
-        elsewhere.enqueue(json(200))
-        assertFalse(probe.reachesSecuro(config))
-        server.enqueue(json(502))
-        assertFalse(probe.reachesSecuro(config))
-        // Asked without the session, Securo says "not signed in": that's its own answer.
-        server.enqueue(json(401))
-        assertTrue(probe.reachesSecuro(config))
-
-        assertNull(ProxyBlock.blocked.value)
-        assertTrue(session.rejected.isEmpty())
     }
 
     @Test
